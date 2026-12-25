@@ -43,9 +43,6 @@
   h1{margin:4px 0 0; font-size:32px; line-height:1.12; font-weight:800; letter-spacing:-.02em}
   @media (min-width:640px){h1{font-size:40px}}
   .subtitle{margin:6px 0 0; font-size:16px; color:var(--dim)}
-  .export{
-    margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;
-  }
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
     border:0; border-radius:999px; padding:10px 18px;
@@ -54,9 +51,6 @@
   .btn svg{width:18px; height:18px; flex:0 0 auto}
   .btn-primary{background:var(--accent); color:var(--on-accent)}
   .btn-ghost{background:transparent; color:var(--text); box-shadow:inset 0 0 0 1px var(--border)}
-  .export-note{font-size:13px; color:var(--dim)}
-  .notice{margin:10px 0 0; font-size:14px; font-weight:600; color:var(--accent); min-height:20px}
-  .notice.error{color:var(--terra)}
   .card{
     background:var(--surface); border-radius:var(--radius);
     box-shadow:var(--shadow); border:1px solid var(--border);
@@ -177,7 +171,7 @@
     .bar-fill,.check{transition:none}
   }
   @media print{
-    .export,.notice,.reset-area{display:none}
+    .reset-area{display:none}
     body{background:#fff}
   }
 </style>
@@ -188,12 +182,6 @@
     <p class="date" id="dateLabel"></p>
     <h1 id="greeting">Olá, Carlos</h1>
     <p class="subtitle">Suas refeições e o treino de hoje, nos horários de sempre.</p>
-    <div class="export">
-      <button type="button" class="btn btn-primary" id="downloadBtn"></button>
-      <button type="button" class="btn btn-ghost" id="copyBtn"></button>
-      <span class="export-note">Um único arquivo HTML, com as fotos embutidas, pronto para publicar onde quiser.</span>
-    </div>
-    <p class="notice" id="notice" role="status" aria-live="polite"></p>
   </header>
 
   <section class="card progress-card" aria-label="Progresso do dia">
@@ -235,9 +223,7 @@
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     checkBig: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-    copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
+    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
   };
 
   function icon(name) {
@@ -459,7 +445,7 @@
       focusCol.innerHTML =
         '<section class="card focus-card" aria-label="' + badge + ": " + t.title + " às " + t.timeLabel + '">' +
         (t.photo
-          ? '<img class="focus-photo" data-photo="' + t.id + '" src="' + t.photo + '" alt="' + t.photoAlt + '">'
+          ? '<img class="focus-photo" src="' + t.photo + '" alt="' + t.photoAlt + '">'
           : '<div class="focus-art">' + icon(t.icon) + "</div>") +
         '<div class="focus-body">' +
         '<span class="badge">' + icon("clock") + badge + "</span>" +
@@ -514,7 +500,7 @@
         (task.note ? '<p class="note">' + task.note + "</p>" : "") +
         "</div>" +
         (task.photo
-          ? '<img class="thumb" data-photo="' + task.id + '" src="' + task.photo + '" alt="' + task.photoAlt + '" loading="lazy">'
+          ? '<img class="thumb" src="' + task.photo + '" alt="' + task.photoAlt + '" loading="lazy">'
           : "") +
         "</div></article></li>"
       );
@@ -529,112 +515,6 @@
         render();
       });
     });
-  }
-
-  /* ---------- Exportação: um único HTML com as fotos embutidas ---------- */
-
-  var notice = document.getElementById("notice");
-  function setNotice(text, isError) {
-    notice.textContent = text;
-    notice.className = "notice" + (isError ? " error" : "");
-  }
-
-  function photoDataUrl(task) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          canvas.getContext("2d").drawImage(img, 0, 0);
-          resolve(canvas.toDataURL("image/jpeg", 0.82));
-        } catch (e) { reject(e); }
-      };
-      img.onerror = reject;
-      img.src = task.photo;
-    });
-  }
-
-  function buildStandaloneHtml() {
-    var withPhotos = TASKS.filter(function (t) { return t.photo; });
-    return Promise.all(withPhotos.map(function (t) {
-      if (t.photo.indexOf("data:") === 0) return Promise.resolve([t.id, t.photo]);
-      return photoDataUrl(t).then(function (url) { return [t.id, url]; });
-    })).then(function (pairs) {
-      var byId = {};
-      pairs.forEach(function (p) { byId[p[0]] = p[1]; });
-      var clone = document.documentElement.cloneNode(true);
-      Array.prototype.forEach.call(clone.querySelectorAll("img[data-photo]"), function (img) {
-        var url = byId[img.getAttribute("data-photo")];
-        if (url) img.setAttribute("src", url);
-      });
-      /* O script também precisa apontar para as fotos embutidas, senão a
-         página exportada tentaria carregar os arquivos de assets/. */
-      Array.prototype.forEach.call(clone.querySelectorAll("script"), function (script) {
-        var code = script.textContent;
-        withPhotos.forEach(function (t) {
-          if (byId[t.id] && t.photo.indexOf("data:") !== 0) {
-            code = code.split('"' + t.photo + '"').join('"' + byId[t.id] + '"');
-          }
-        });
-        script.textContent = code;
-      });
-      var cloneNotice = clone.querySelector("#notice");
-      if (cloneNotice) cloneNotice.textContent = "";
-      return "<!doctype html>\n" + clone.outerHTML + "\n";
-    });
-  }
-
-  var downloadBtn = document.getElementById("downloadBtn");
-  var copyBtn = document.getElementById("copyBtn");
-  downloadBtn.innerHTML = icon("download") + "Baixar o HTML para publicar";
-  copyBtn.innerHTML = icon("copy") + "Copiar o código";
-
-  downloadBtn.addEventListener("click", function () {
-    downloadBtn.disabled = true;
-    setNotice("Preparando o arquivo…");
-    buildStandaloneHtml().then(function (html) {
-      var blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "lista-de-tarefas-do-dia.html";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      setNotice("Arquivo baixado: lista-de-tarefas-do-dia.html — é só publicar esse arquivo.");
-    }).catch(function () {
-      setNotice("Não consegui gerar o arquivo agora. Tente de novo.", true);
-    }).then(function () { downloadBtn.disabled = false; });
-  });
-
-  copyBtn.addEventListener("click", function () {
-    copyBtn.disabled = true;
-    setNotice("Preparando o código…");
-    buildStandaloneHtml().then(function (html) {
-      function done() { setNotice("Código copiado. Cole em um arquivo .html e publique."); }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(html).then(done, function () {
-          fallbackCopy(html); done();
-        });
-      }
-      fallbackCopy(html); done();
-    }).catch(function () {
-      setNotice("Não consegui copiar agora. Use o botão de baixar.", true);
-    }).then(function () { copyBtn.disabled = false; });
-  });
-
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
   }
 
   render();
