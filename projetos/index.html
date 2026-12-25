@@ -203,6 +203,17 @@
     </div>
   </section>
 
+
+  <section class="card" aria-label="Notificações" style="margin-top:16px">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
+      <div>
+        <p class="progress-label" style="margin:0">🔔 Notificações da rotina</p>
+        <p class="foot" id="pushStatus" style="margin:4px 0 0">Avisos às 8h, 12h, 14h35, 16h30, 17h45 e 19h45.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="pushBtn">Ativar notificações</button>
+    </div>
+  </section>
+
   <div class="layout">
     <div class="focus-col" id="focusCol"></div>
     <section aria-label="Linha do tempo do dia">
@@ -528,6 +539,84 @@
 
   render();
   setInterval(render, 30000);
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var API = "https://carlosesilvadev.sytes.net/meudia-push";
+  var btn = document.getElementById("pushBtn");
+  var status = document.getElementById("pushStatus");
+  if (!btn) return;
+
+  function setStatus(msg, btnText, disabled) {
+    status.textContent = msg;
+    if (btnText) btn.textContent = btnText;
+    btn.disabled = !!disabled;
+  }
+
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    setStatus(isIOS && !standalone
+      ? "No iPhone, instale o app na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá para ativar."
+      : "Este navegador não suporta notificações push.", "Indisponível", true);
+    return;
+  }
+
+  function urlBase64ToUint8Array(base64) {
+    var padding = "=".repeat((4 - base64.length % 4) % 4);
+    var b64 = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = window.atob(b64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  var registration = null;
+  navigator.serviceWorker.register("sw.js").then(function (reg) {
+    registration = reg;
+    return reg.pushManager.getSubscription();
+  }).then(function (sub) {
+    if (sub && Notification.permission === "granted") {
+      setStatus("Notificações ativadas neste aparelho. ✅", "Ativadas", true);
+    }
+  }).catch(function () {
+    setStatus("Não consegui preparar as notificações. Recarregue a página e tente de novo.");
+  });
+
+  btn.addEventListener("click", function () {
+    setStatus("Ativando...", "Ativando...", true);
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== "granted") throw new Error("permissao");
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      registration = reg;
+      return fetch(API + "/vapid-public-key").then(function (r) { return r.json(); });
+    }).then(function (data) {
+      return registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(data.key)
+      });
+    }).then(function (sub) {
+      return fetch(API + "/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub.toJSON() })
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error("servidor");
+      setStatus("Notificações ativadas neste aparelho. ✅ Você vai receber os avisos nos horários da rotina.", "Ativadas", true);
+    }).catch(function (e) {
+      if (e && e.message === "permissao") {
+        setStatus("Permissão negada. Ative em Ajustes → Notificações → Meu Dia e tente de novo.", "Ativar notificações", false);
+      } else {
+        setStatus("Algo falhou ao ativar. Confira a conexão e tente de novo.", "Ativar notificações", false);
+      }
+    });
+  });
 })();
 </script>
 </body>
