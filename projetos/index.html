@@ -351,6 +351,12 @@
   ];
 
 
+  // Academia: somente de segunda a sexta
+  var dow = new Date().getDay();
+  if (dow === 0 || dow === 6) {
+    TASKS = TASKS.filter(function (t) { return t.id !== "academia"; });
+  }
+
   // Limpeza: rodizio por dia da semana (0=domingo ... 6=sabado)
   var CLEANING = {
     0: { title: "Reset da casa", timeLabel: "20:00–20:10", startMin: at(20), endMin: at(20, 10),
