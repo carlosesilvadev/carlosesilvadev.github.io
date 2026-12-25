@@ -259,6 +259,7 @@
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     checkBig: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
     reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
   };
 
@@ -348,6 +349,39 @@
       ]
     }
   ];
+
+
+  // Limpeza: rodizio por dia da semana (0=domingo ... 6=sabado)
+  var CLEANING = {
+    0: { title: "Reset da casa", timeLabel: "20:00–20:10", startMin: at(20), endMin: at(20, 10),
+         note: "Só 10 minutos pra segunda começar organizada.",
+         items: [["Louça e bancada", "rápido"], ["Lixo", "pra fora"], ["Roupa da semana", "separar"]] },
+    1: { title: "Limpeza da casa", timeLabel: "20:00–20:20", startMin: at(20), endMin: at(20, 20),
+         note: "Reset de 20 minutos. Hoje o cômodo é o banheiro.",
+         items: [["Louça e bancada", "do jantar e da ceia"], ["Banheiro", "pia, vaso e espelho"], ["Roupa da academia", "pro cesto"]] },
+    2: { title: "Limpeza da casa", timeLabel: "20:00–20:20", startMin: at(20), endMin: at(20, 20),
+         note: "Reset de 20 minutos. Hoje o cômodo é a cozinha.",
+         items: [["Louça e bancada", "do jantar e da ceia"], ["Fogão e geladeira", "por fora"], ["Roupa da academia", "pro cesto"]] },
+    3: { title: "Limpeza da casa", timeLabel: "20:00–20:20", startMin: at(20), endMin: at(20, 20),
+         note: "Reset de 20 minutos. Hoje são os quartos.",
+         items: [["Louça e bancada", "do jantar e da ceia"], ["Quartos", "organizar"], ["Roupa de cama", "trocar"], ["Roupa da academia", "pro cesto"]] },
+    4: { title: "Limpeza da casa", timeLabel: "20:00–20:20", startMin: at(20), endMin: at(20, 20),
+         note: "Reset de 20 minutos. Hoje o cômodo é a sala.",
+         items: [["Louça e bancada", "do jantar e da ceia"], ["Sala", "organizar e tirar o pó"], ["Roupa da academia", "pro cesto"]] },
+    5: { title: "Limpeza da casa", timeLabel: "20:00–20:20", startMin: at(20), endMin: at(20, 20),
+         note: "Sexta é só o reset básico, sem cômodo. Depois é descansar.",
+         items: [["Louça e bancada", "do jantar e da ceia"], ["Lixo", "pra fora"], ["Roupa da academia", "pro cesto"]] },
+    6: { title: "Faxina da semana", timeLabel: "08:30–10:30", startMin: at(8, 30), endMin: at(10, 30),
+         note: "Faxina completa de manhã, pra o fim de semana ficar livre.",
+         items: [["Chão", "varrer/aspirar e passar pano"], ["Banheiro", "completo"], ["Cozinha", "bancadas e fogão"], ["Roupa", "lavar"], ["Lixo", "acumulado pra fora"]] }
+  };
+  var cleaningToday = CLEANING[new Date().getDay()];
+  TASKS.push({
+    id: "limpeza", title: cleaningToday.title, timeLabel: cleaningToday.timeLabel,
+    startMin: cleaningToday.startMin, endMin: cleaningToday.endMin, icon: "sparkles",
+    note: cleaningToday.note, items: cleaningToday.items
+  });
+  TASKS.sort(function (a, b) { return a.startMin - b.startMin; });
 
   var STORAGE_KEY = "lista-de-tarefas-do-dia:v1";
   var confirmingReset = false;
@@ -638,7 +672,7 @@
     }).then(function (r) {
       if (!r.ok) throw new Error("servidor");
       setState(true);
-      showStatus("Notificações ativadas. Avisos às 8h, 12h, 14h35, 16h30, 17h45 e 19h45.");
+      showStatus("Notificações ativadas nos horários da rotina, incluindo a limpeza.");
     });
   }
 
