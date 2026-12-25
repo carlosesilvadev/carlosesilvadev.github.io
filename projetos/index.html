@@ -52,6 +52,25 @@
   h1{margin:4px 0 0; font-size:32px; line-height:1.12; font-weight:800; letter-spacing:-.02em}
   @media (min-width:640px){h1{font-size:40px}}
   .subtitle{margin:6px 0 0; font-size:16px; color:var(--dim)}
+
+  header{position:relative; padding-right:56px}
+  .bell-btn{
+    position:absolute; top:0; right:0; width:44px; height:44px; min-height:44px;
+    border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--dim); display:inline-flex; align-items:center; justify-content:center;
+    padding:0; box-shadow:var(--shadow);
+  }
+  .bell-btn svg{width:21px; height:21px}
+  .bell-btn .slash{display:block}
+  .bell-btn.on{background:var(--accent); color:var(--on-accent); border-color:transparent}
+  .bell-btn.on .slash{display:none}
+  .bell-btn .dot{display:none}
+  .bell-btn.on .dot{
+    display:block; position:absolute; top:8px; right:9px; width:8px; height:8px;
+    border-radius:50%; background:var(--amber); box-shadow:0 0 0 2px var(--surface);
+  }
+  .push-status{margin:8px 0 0; font-size:13px; color:var(--dim); display:none}
+  .push-status.show{display:block}
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
     border:0; border-radius:999px; padding:10px 18px;
@@ -191,6 +210,12 @@
     <p class="date" id="dateLabel"></p>
     <h1 id="greeting">Olá, Carlos</h1>
     <p class="subtitle">Suas refeições e o treino de hoje, nos horários de sempre.</p>
+
+    <button type="button" class="bell-btn" id="pushBtn" aria-label="Ativar notificações" title="Ativar notificações">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg>
+      <span class="dot"></span>
+    </button>
+    <p class="push-status" id="pushStatus" aria-live="polite"></p>
   </header>
 
   <section class="card progress-card" aria-label="Progresso do dia">
@@ -204,15 +229,6 @@
   </section>
 
 
-  <section class="card" aria-label="Notificações" style="margin-top:16px">
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
-      <div>
-        <p class="progress-label" style="margin:0">🔔 Notificações da rotina</p>
-        <p class="foot" id="pushStatus" style="margin:4px 0 0">Avisos às 8h, 12h, 14h35, 16h30, 17h45 e 19h45.</p>
-      </div>
-      <button type="button" class="btn btn-primary" id="pushBtn">Ativar notificações</button>
-    </div>
-  </section>
 
   <div class="layout">
     <div class="focus-col" id="focusCol"></div>
@@ -550,19 +566,32 @@
   var status = document.getElementById("pushStatus");
   if (!btn) return;
 
-  function setStatus(msg, btnText, disabled) {
+  var hideTimer = null;
+  function showStatus(msg, sticky) {
     status.textContent = msg;
-    if (btnText) btn.textContent = btnText;
-    btn.disabled = !!disabled;
+    status.classList.add("show");
+    if (hideTimer) clearTimeout(hideTimer);
+    if (!sticky) hideTimer = setTimeout(function () { status.classList.remove("show"); }, 5000);
+  }
+
+  function setState(on) {
+    btn.classList.toggle("on", !!on);
+    var label = on ? "Desativar notificações" : "Ativar notificações";
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   }
 
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
   var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    setStatus(isIOS && !standalone
-      ? "No iPhone, instale o app na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá para ativar."
-      : "Este navegador não suporta notificações push.", "Indisponível", true);
+  if (!supported) {
+    btn.addEventListener("click", function () {
+      showStatus(isIOS && !standalone
+        ? "No iPhone, instale o app na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por lá para ativar as notificações."
+        : "Este navegador não suporta notificações push.", true);
+    });
     return;
   }
 
@@ -576,20 +605,19 @@
   }
 
   var registration = null;
+  var currentSub = null;
+  var busy = false;
+
   navigator.serviceWorker.register("sw.js").then(function (reg) {
     registration = reg;
     return reg.pushManager.getSubscription();
   }).then(function (sub) {
-    if (sub && Notification.permission === "granted") {
-      setStatus("Notificações ativadas neste aparelho. ✅", "Ativadas", true);
-    }
-  }).catch(function () {
-    setStatus("Não consegui preparar as notificações. Recarregue a página e tente de novo.");
-  });
+    currentSub = sub;
+    setState(!!sub && Notification.permission === "granted");
+  }).catch(function () {});
 
-  btn.addEventListener("click", function () {
-    setStatus("Ativando...", "Ativando...", true);
-    Notification.requestPermission().then(function (perm) {
+  function subscribe() {
+    return Notification.requestPermission().then(function (perm) {
       if (perm !== "granted") throw new Error("permissao");
       return navigator.serviceWorker.ready;
     }).then(function (reg) {
@@ -601,6 +629,7 @@
         applicationServerKey: urlBase64ToUint8Array(data.key)
       });
     }).then(function (sub) {
+      currentSub = sub;
       return fetch(API + "/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -608,13 +637,41 @@
       });
     }).then(function (r) {
       if (!r.ok) throw new Error("servidor");
-      setStatus("Notificações ativadas neste aparelho. ✅ Você vai receber os avisos nos horários da rotina.", "Ativadas", true);
-    }).catch(function (e) {
+      setState(true);
+      showStatus("Notificações ativadas. Avisos às 8h, 12h, 14h35, 16h30, 17h45 e 19h45.");
+    });
+  }
+
+  function unsubscribe() {
+    var endpoint = currentSub ? currentSub.endpoint : "";
+    var done = function () {
+      currentSub = null;
+      setState(false);
+      showStatus("Notificações desativadas neste aparelho.");
+    };
+    return fetch(API + "/unsubscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: endpoint })
+    }).catch(function () {}).then(function () {
+      return currentSub ? currentSub.unsubscribe() : true;
+    }).then(done, done);
+  }
+
+  btn.addEventListener("click", function () {
+    if (busy) return;
+    busy = true;
+    btn.disabled = true;
+    var action = currentSub ? unsubscribe() : subscribe();
+    action.catch(function (e) {
       if (e && e.message === "permissao") {
-        setStatus("Permissão negada. Ative em Ajustes → Notificações → Meu Dia e tente de novo.", "Ativar notificações", false);
+        showStatus("Permissão negada. Ative em Ajustes → Notificações → Meu Dia e toque no sino de novo.", true);
       } else {
-        setStatus("Algo falhou ao ativar. Confira a conexão e tente de novo.", "Ativar notificações", false);
+        showStatus("Algo falhou. Confira a conexão e tente de novo.", true);
       }
+    }).then(function () {
+      busy = false;
+      btn.disabled = false;
     });
   });
 })();
