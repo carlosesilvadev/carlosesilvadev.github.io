@@ -119,6 +119,7 @@
   .items{list-style:none; margin:16px 0 0; padding:0; display:grid; gap:7px}
   .items li{display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:16px}
   .items .qty{flex:0 0 auto; font-weight:700; color:var(--dim); font-variant-numeric:tabular-nums; text-align:right}
+  .task-link{margin-top:14px}
   .btn-done{width:100%; margin-top:20px; padding:13px 20px; font-size:16px}
   .complete{padding:28px 24px; text-align:center; background:var(--accent); color:var(--on-accent); border-color:transparent}
   .complete svg{width:48px; height:48px; margin:0 auto}
@@ -351,10 +352,21 @@
   ];
 
 
-  // Academia: somente de segunda a sexta
+  // Academia: seg/qua/sex FitnessOnline, ter/qui esteira; fim de semana descansa
   var dow = new Date().getDay();
   if (dow === 0 || dow === 6) {
     TASKS = TASKS.filter(function (t) { return t.id !== "academia"; });
+  } else {
+    TASKS.forEach(function (t) {
+      if (t.id !== "academia") return;
+      if (dow === 2 || dow === 4) {
+        t.items = [["Esteira", "45 a 60 min"]];
+        t.link = { label: "Abrir app de esteira", url: "https://carlosesilvadev.github.io/carlosesilvadev/academia/" };
+      } else {
+        t.items = [["Treino", "FitnessOnline · 45 a 60 min"]];
+        t.link = { label: "Abrir FitnessOnline", url: "https://apps.apple.com/br/app/id1114387800" };
+      }
+    });
   }
 
   // Limpeza: rodizio por dia da semana (0=domingo ... 6=sabado)
@@ -451,6 +463,12 @@
     }).join("") + "</ul>";
   }
 
+  function linkHtml(task) {
+    if (!task.link) return "";
+    return '<a class="btn btn-ghost task-link" href="' + task.link.url + '" target="_blank" rel="noopener">' +
+      task.link.label + " ↗</a>";
+  }
+
   function railHtml(label, active) {
     return '<span class="rail-time' + (active ? " active" : "") + '">' + label + "</span>" +
       '<span class="rail-dot' + (active ? " active" : "") + '" aria-hidden="true"><span></span></span>';
@@ -528,7 +546,7 @@
         '<div class="focus-title-row"><h2 class="focus-title">' + t.title + "</h2>" +
         '<p class="focus-time">' + t.timeLabel + "</p></div>" +
         (t.note ? '<p class="note">' + t.note + "</p>" : "") +
-        itemsHtml(t) +
+        itemsHtml(t) + linkHtml(t) +
         '<button type="button" class="btn btn-primary btn-done" id="focusDone">' +
         icon("check") + "Marcar como feito</button>" +
         "</div></section>";
@@ -572,7 +590,7 @@
         '<h3 class="task-title">' + icon(task.icon) + task.title +
         '<span class="task-time">' + task.timeLabel + "</span>" +
         (task.kcal ? '<span class="kcal">≈ ' + task.kcal + " kcal</span>" : "") + chip + "</h3>" +
-        itemsHtml(task) +
+        itemsHtml(task) + linkHtml(task) +
         (task.note ? '<p class="note">' + task.note + "</p>" : "") +
         "</div>" +
         (task.photo
