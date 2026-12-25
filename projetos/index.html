@@ -359,6 +359,11 @@
   } else {
     TASKS.forEach(function (t) {
       if (t.id !== "academia") return;
+      if (dow === 6) {
+        t.timeLabel = "11:30–12:30";
+        t.startMin = at(11, 30); t.endMin = at(12, 30);
+        t.note = "Treino de sábado mais cedo. Almoço logo depois.";
+      }
       if (dow === 2 || dow === 4 || dow === 6) {
         t.items = [["Esteira", "45 a 60 min"]];
         t.link = { label: "Abrir app de esteira", url: "https://carlosesilvadev.github.io/carlosesilvadev/academia/" };
