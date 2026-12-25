@@ -364,7 +364,7 @@
         t.link = { label: "Abrir app de esteira", url: "https://carlosesilvadev.github.io/carlosesilvadev/academia/" };
       } else {
         t.items = [["Treino", "FitnessOnline · 45 a 60 min"]];
-        t.link = { label: "Abrir FitnessOnline", url: "https://apps.apple.com/br/app/id1114387800" };
+        t.link = { label: "Abrir FitnessOnline", url: "fitnessonline://", fallback: "https://apps.apple.com/br/app/id1114387800" };
       }
     });
   }
@@ -465,9 +465,25 @@
 
   function linkHtml(task) {
     if (!task.link) return "";
-    return '<a class="btn btn-ghost task-link" href="' + task.link.url + '" target="_blank" rel="noopener">' +
+    var fb = task.link.fallback ? ' data-fallback="' + task.link.fallback + '"' : "";
+    var target = task.link.fallback ? "" : ' target="_blank" rel="noopener"';
+    return '<a class="btn btn-ghost task-link app-link" href="' + task.link.url + '"' + target + fb + ">" +
       task.link.label + " ↗</a>";
   }
+
+  // Links de app: tenta abrir o aplicativo; se nada acontecer, cai na loja
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a.app-link[data-fallback]") : null;
+    if (!a) return;
+    var fallback = a.getAttribute("data-fallback");
+    var wentHidden = false;
+    var onVis = function () { if (document.hidden) wentHidden = true; };
+    document.addEventListener("visibilitychange", onVis);
+    setTimeout(function () {
+      document.removeEventListener("visibilitychange", onVis);
+      if (!wentHidden && !document.hidden) window.location.href = fallback;
+    }, 1500);
+  });
 
   function railHtml(label, active) {
     return '<span class="rail-time' + (active ? " active" : "") + '">' + label + "</span>" +
