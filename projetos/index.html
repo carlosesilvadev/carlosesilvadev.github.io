@@ -199,6 +199,54 @@
   @media (prefers-reduced-motion: reduce){
     .bar-fill,.check{transition:none}
   }
+
+  /* MEDIDAS-V1 */
+  .med-card{margin-top:24px; padding:20px}
+  .med-head{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px}
+  .med-title{margin:0; font-size:19px; font-weight:800; display:flex; align-items:center; gap:8px}
+  .med-title svg{width:20px; height:20px; color:var(--accent)}
+  .med-date{margin:0; font-size:13px; font-weight:700; color:var(--dim)}
+  .med-stats{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:16px}
+  @media (min-width:640px){.med-stats{grid-template-columns:repeat(4,1fr)}}
+  .med-stat{background:var(--surface-alt); border-radius:12px; padding:12px}
+  .med-stat .v{margin:0; font-size:22px; font-weight:800; font-variant-numeric:tabular-nums}
+  .med-stat .v small{font-size:13px; font-weight:700; color:var(--dim)}
+  .med-stat .l{margin:2px 0 0; font-size:12px; font-weight:700; color:var(--dim)}
+  .med-delta{margin:12px 0 0; font-size:14px; line-height:1.5; color:var(--dim)}
+  .med-delta strong{color:var(--text)}
+  .med-chart{margin-top:14px}
+  .med-chart svg{width:100%; height:auto; display:block}
+  .med-legend{display:flex; gap:16px; flex-wrap:wrap; font-size:13px; font-weight:700; color:var(--dim)}
+  .med-legend .sw{display:inline-block; width:18px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px}
+  .med-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .med-history{margin-top:16px; border-top:1px solid var(--border)}
+  .med-rec{border-bottom:1px solid var(--border)}
+  .med-rec summary{
+    display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline;
+    padding:12px 2px; cursor:pointer; min-height:44px; list-style:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .med-rec summary::-webkit-details-marker{display:none}
+  .med-rec .d{font-weight:800}
+  .med-rec .s{color:var(--dim); font-size:14px; font-weight:600}
+  .med-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:6px 16px; padding:2px 2px 14px}
+  @media (min-width:640px){.med-grid{grid-template-columns:repeat(3,1fr)}}
+  .med-grid p{margin:0; display:flex; justify-content:space-between; gap:8px; font-size:14px}
+  .med-grid .l{color:var(--dim)}
+  .med-grid .v{font-weight:700; font-variant-numeric:tabular-nums}
+  .med-form{display:none; margin-top:16px; border-top:1px solid var(--border); padding-top:16px}
+  .med-form.open{display:block}
+  .med-fields{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+  @media (min-width:640px){.med-fields{grid-template-columns:repeat(3,1fr)}}
+  .med-field label{display:block; font-size:12px; font-weight:700; color:var(--dim); margin-bottom:4px}
+  .med-field input{
+    width:100%; min-height:44px; padding:9px 10px; font:inherit; font-size:16px;
+    color:var(--text); background:var(--bg);
+    border:1px solid var(--border); border-radius:10px;
+  }
+  .med-field input:focus-visible{outline:3px solid var(--amber); outline-offset:1px}
+  .med-msg{margin:10px 0 0; font-size:14px; font-weight:600; color:var(--dim); display:none}
+  .med-msg.show{display:block}
   @media print{
     .reset-area{display:none}
     body{background:#fff}
@@ -239,6 +287,37 @@
       <p class="foot">O dia todo soma ≈ 2.265 kcal. As marcações ficam salvas neste navegador e reiniciam sozinhas a cada novo dia; o botão “Desmarcar tudo” limpa o dia na hora, se precisar.</p>
     </section>
   </div>
+
+
+  <!-- MEDIDAS-V1 -->
+  <section class="card med-card" aria-label="Peso e medidas">
+    <div class="med-head">
+      <h2 class="med-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>Peso e medidas</h2>
+      <p class="med-date" id="medDate"></p>
+    </div>
+    <div class="med-stats" id="medStats"></div>
+    <p class="med-delta" id="medDelta"></p>
+    <div class="med-chart">
+      <div class="med-legend">
+        <span><span class="sw" style="background:var(--accent)"></span>Peso (kg)</span>
+        <span><span class="sw" style="background:var(--amber)"></span>Abdômen (cm)</span>
+      </div>
+      <div id="medChart"></div>
+    </div>
+    <div class="med-actions">
+      <button type="button" class="btn btn-ghost btn-small" id="medToggleHistory" aria-expanded="false">Ver histórico completo</button>
+      <button type="button" class="btn btn-primary btn-small" id="medToggleForm" aria-expanded="false">Nova medição</button>
+    </div>
+    <div class="med-history" id="medHistory" hidden></div>
+    <form class="med-form" id="medForm" novalidate>
+      <div class="med-fields" id="medFields"></div>
+      <div class="med-actions">
+        <button type="submit" class="btn btn-primary btn-small">Salvar medição</button>
+      </div>
+      <p class="med-msg" id="medMsg" aria-live="polite"></p>
+      <p class="foot">Altura considerada: 1,68 m. A gordura é estimada pela fita (pescoço + abdômen + altura). Medições novas ficam salvas neste aparelho.</p>
+    </form>
+  </section>
 
   <noscript>
     <p class="foot">Ative o JavaScript para marcar as tarefas. Rotina: trabalho 07:00–16:00 · café da manhã 08:00 · almoço 12:00 · lanche 14:35 · academia 16:30–17:30 · jantar 17:45 · ceia 19:45.</p>
@@ -753,6 +832,176 @@
       btn.disabled = false;
     });
   });
+})();
+</script>
+
+<script>
+/* MEDIDAS-V1 */
+(function () {
+  "use strict";
+  var ALTURA_CM = 168;
+  var CAMPOS = ["Peso (kg)","Pescoço","Ombro","Tórax","Abdômen","Cintura","Quadril",
+    "Braço esquerdo","Braço direito","Coxa esquerda","Coxa direita","Perna esquerda","Perna direita"];
+  /* [data, peso, pescoço, ombro, tórax, abdômen, cintura, quadril, braço E, braço D, coxa E, coxa D, perna E, perna D] */
+  var HISTORICO = [["2023-05-13",64.8,null,null,null,null,null,null,null,null,null,null,null,null],["2023-05-24",66.55,null,null,null,null,null,null,null,null,null,null,null,null],["2023-06-06",67.6,null,null,null,null,null,null,null,null,null,null,null,null],["2023-08-16",71.0,null,null,null,null,null,null,null,null,null,null,null,null],["2023-09-27",72.9,39.7,113.8,104.0,87.3,85.0,95.5,35.5,35.1,53.3,53.0,36.5,36.0],["2023-11-05",73.6,40.0,115.0,104.5,87.7,86.0,96.5,36.0,34.8,54.5,54.5,35.6,36.1],["2023-12-05",72.8,39.0,114.5,102.8,87.4,86.5,97.8,35.5,34.6,58.4,58.6,37.5,37.2],["2024-01-02",75.6,39.0,114.0,102.0,86.8,86.5,98.0,36.0,36.0,58.0,58.0,38.0,37.9],["2024-05-23",74.5,null,null,null,null,null,null,null,null,null,null,null,null],["2024-06-04",75.9,39.0,115.5,101.0,90.5,88.5,98.3,35.2,34.7,57.5,58.4,35.5,36.7],["2024-07-03",76.0,39.1,116.6,100.5,92.0,88.0,99.1,35.3,34.5,57.0,57.5,36.6,37.2],["2024-08-01",75.4,39.5,116.5,103.5,90.0,88.0,100.2,35.5,35.4,57.5,57.5,37.5,37.0],["2024-09-02",76.0,39.5,117.0,104.8,90.7,88.0,99.7,36.0,35.6,57.5,57.0,37.2,37.6],["2024-10-03",72.8,38.7,117.0,103.0,86.0,86.9,96.8,35.9,35.0,56.0,55.9,36.6,36.8],["2024-11-01",73.0,38.2,116.9,99.3,85.5,86.5,96.8,35.9,34.9,55.0,55.9,37.2,37.8],["2024-12-04",72.5,39.0,115.5,101.0,83.2,86.0,97.0,35.3,34.5,54.2,55.5,36.4,37.0],["2025-04-07",70.6,38.2,112.2,100.0,83.5,85.0,95.5,34.9,35.5,53.9,53.0,37.0,37.3],["2025-05-05",70.1,38.2,111.4,101.1,83.1,85.2,95.2,34.0,34.2,52.7,53.2,36.0,36.4],["2025-07-02",69.9,37.4,112.0,101.6,84.0,84.2,94.5,34.9,34.2,53.0,53.6,36.0,36.6],["2025-10-01",71.4,38.0,112.5,101.5,83.9,86.0,96.4,35.3,35.3,53.3,54.0,37.0,37.3],["2026-12-26",77.7,38.8,117.3,102.2,94.7,90.5,101.0,35.7,35.0,55.4,56.4,37.7,37.2]];
+  var CHAVE = "meudia-medidas-extra-v1";
+
+  function extras() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function todos() {
+    return HISTORICO.concat(extras()).slice().sort(function (a, b) {
+      return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+    });
+  }
+  function fmt(v, casas) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    return v.toFixed(casas === undefined ? 1 : casas).replace(".", ",");
+  }
+  function dataBR(iso) {
+    var p = iso.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+  function gordura(r) {
+    if (!r[2] || !r[5]) return null;
+    return 86.010 * Math.log10((r[5] - r[2]) / 2.54)
+         - 70.041 * Math.log10(ALTURA_CM / 2.54) + 36.76;
+  }
+  function imc(r) { return r[1] / Math.pow(ALTURA_CM / 100, 2); }
+  function sinal(v, unidade) {
+    var s = (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v)) + " " + unidade;
+    return s;
+  }
+
+  function grafico(registros) {
+    var W = 640, H = 220, P = 14;
+    var t0 = new Date(registros[0][0] + "T12:00:00").getTime();
+    var t1 = new Date(registros[registros.length - 1][0] + "T12:00:00").getTime();
+    function serie(idx, cor) {
+      var pts = registros.filter(function (r) { return r[idx] !== null; });
+      if (pts.length < 2) return "";
+      var vals = pts.map(function (r) { return r[idx]; });
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      var folga = (hi - lo) * 0.15 || 1; lo -= folga; hi += folga;
+      var coords = pts.map(function (r) {
+        var t = new Date(r[0] + "T12:00:00").getTime();
+        var x = P + (W - 2 * P) * (t - t0) / (t1 - t0 || 1);
+        var y = H - 26 - (H - 52) * (r[idx] - lo) / (hi - lo);
+        return x.toFixed(0) + "," + y.toFixed(0);
+      });
+      var ultimo = coords[coords.length - 1].split(",");
+      return '<polyline points="' + coords.join(" ") + '" fill="none" stroke="' + cor +
+        '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<circle cx="' + ultimo[0] + '" cy="' + ultimo[1] + '" r="5" fill="' + cor + '"/>';
+    }
+    var ano0 = registros[0][0].slice(0, 4), ano1 = registros[registros.length - 1][0].slice(0, 4);
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gráfico de peso e abdômen de ' +
+      ano0 + " a " + ano1 + '">' +
+      serie(5, "var(--amber)") + serie(1, "var(--accent)") +
+      '<text x="' + P + '" y="' + (H - 6) + '" font-size="15" fill="var(--dim)">' + dataBR(registros[0][0]) + "</text>" +
+      '<text x="' + (W - P) + '" y="' + (H - 6) + '" font-size="15" text-anchor="end" fill="var(--dim)">' +
+      dataBR(registros[registros.length - 1][0]) + "</text></svg>";
+  }
+
+  function render() {
+    var registros = todos();
+    var atual = registros[registros.length - 1];
+    var anterior = registros[registros.length - 2];
+    var g = gordura(atual);
+    document.getElementById("medDate").textContent =
+      "Última medição: " + dataBR(atual[0]) + " · " + registros.length + " registros desde " + dataBR(registros[0][0]);
+    var stats = [
+      [fmt(atual[1]), "kg", "Peso"],
+      [fmt(atual[5]), "cm", "Abdômen"],
+      [fmt(atual[6]), "cm", "Cintura"],
+      [g === null ? "—" : fmt(g), "%", "Gordura estimada · IMC " + fmt(imc(atual))]
+    ];
+    document.getElementById("medStats").innerHTML = stats.map(function (s) {
+      return '<div class="med-stat"><p class="v">' + s[0] + " <small>" + s[1] +
+        '</small></p><p class="l">' + s[2] + "</p></div>";
+    }).join("");
+    if (anterior) {
+      var ga = gordura(anterior);
+      var partes = ["<strong>" + sinal(atual[1] - anterior[1], "kg") + "</strong> de peso"];
+      if (atual[5] !== null && anterior[5] !== null)
+        partes.push("<strong>" + sinal(atual[5] - anterior[5], "cm") + "</strong> de abdômen");
+      if (g !== null && ga !== null)
+        partes.push("<strong>" + sinal(g - ga, "p.p.") + "</strong> de gordura estimada");
+      document.getElementById("medDelta").innerHTML =
+        "Desde " + dataBR(anterior[0]) + ": " + partes.join(" · ") + ".";
+    }
+    document.getElementById("medChart").innerHTML = grafico(registros);
+    document.getElementById("medHistory").innerHTML = registros.slice().reverse().map(function (r) {
+      var gr = gordura(r);
+      var resumo = fmt(r[1]) + " kg" +
+        (r[5] !== null ? " · abdômen " + fmt(r[5]) + " cm" : "") +
+        (gr !== null ? " · gordura ≈ " + fmt(gr) + "%" : "");
+      var grade = CAMPOS.map(function (nome, i) {
+        if (r[i + 1] === null) return "";
+        return '<p><span class="l">' + nome + '</span><span class="v">' + fmt(r[i + 1]) +
+          (i === 0 ? " kg" : " cm") + "</span></p>";
+      }).join("");
+      return '<details class="med-rec"><summary><span class="d">' + dataBR(r[0]) +
+        '</span><span class="s">' + resumo + "</span></summary>" +
+        '<div class="med-grid">' + grade + "</div></details>";
+    }).join("");
+  }
+
+  var btnHist = document.getElementById("medToggleHistory");
+  var hist = document.getElementById("medHistory");
+  btnHist.addEventListener("click", function () {
+    var abrir = hist.hidden;
+    hist.hidden = !abrir;
+    btnHist.setAttribute("aria-expanded", String(abrir));
+    btnHist.textContent = abrir ? "Esconder histórico" : "Ver histórico completo";
+  });
+
+  var form = document.getElementById("medForm");
+  var btnForm = document.getElementById("medToggleForm");
+  var hoje = new Date();
+  var hojeISO = hoje.getFullYear() + "-" +
+    String(hoje.getMonth() + 1).padStart(2, "0") + "-" +
+    String(hoje.getDate()).padStart(2, "0");
+  document.getElementById("medFields").innerHTML =
+    '<div class="med-field"><label for="medData">Data</label>' +
+    '<input id="medData" type="date" value="' + hojeISO + '"></div>' +
+    CAMPOS.map(function (nome, i) {
+      return '<div class="med-field"><label for="medF' + i + '">' + nome +
+        (i === 0 ? "" : " (cm)") + '</label>' +
+        '<input id="medF' + i + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0"></div>';
+    }).join("");
+  btnForm.addEventListener("click", function () {
+    var abrir = !form.classList.contains("open");
+    form.classList.toggle("open", abrir);
+    btnForm.setAttribute("aria-expanded", String(abrir));
+    btnForm.textContent = abrir ? "Fechar" : "Nova medição";
+  });
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var msg = document.getElementById("medMsg");
+    function mostrar(t) { msg.textContent = t; msg.classList.add("show"); }
+    var data = document.getElementById("medData").value;
+    var valores = CAMPOS.map(function (_, i) {
+      var v = document.getElementById("medF" + i).value.trim().replace(",", ".");
+      return v === "" ? null : parseFloat(v);
+    });
+    if (!data) return mostrar("Escolha a data da medição.");
+    if (!valores[0] || isNaN(valores[0])) return mostrar("Informe pelo menos o peso.");
+    if (valores.some(function (v) { return v !== null && (isNaN(v) || v <= 0); }))
+      return mostrar("Confira os valores: use números como 77,7.");
+    var lista = extras();
+    lista.push([data].concat(valores));
+    try { localStorage.setItem(CHAVE, JSON.stringify(lista)); }
+    catch (e) { return mostrar("Não consegui salvar neste aparelho."); }
+    CAMPOS.forEach(function (_, i) { document.getElementById("medF" + i).value = ""; });
+    render();
+    mostrar("Medição de " + dataBR(data) + " salva neste aparelho.");
+  });
+
+  render();
 })();
 </script>
 </body>
