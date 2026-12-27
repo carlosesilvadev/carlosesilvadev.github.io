@@ -627,15 +627,16 @@
       });
     }
 
-    var working = nowMin >= at(7) && nowMin < at(16);
-    var rows = [
+    var weekday = now.getDay() >= 1 && now.getDay() <= 5; // trabalho seg-sex
+    var working = weekday && nowMin >= at(7) && nowMin < at(16);
+    var rows = weekday ? [
       '<li class="row">' + railHtml("07:00", working) +
       '<div class="work">' + icon("briefcase") + "<div>" +
       '<p class="work-title">Trabalho <span class="work-time">07:00–16:00</span>' +
       (working ? '<span class="now-chip">Agora</span>' : "") + "</p>" +
       '<p class="work-note">Pausa para o almoço às 12h.</p>' +
       "</div></div></li>"
-    ];
+    ] : [];
 
     TASKS.forEach(function (task) {
       var done = doneIds.has(task.id);
