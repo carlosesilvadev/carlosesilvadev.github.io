@@ -227,6 +227,7 @@
   .med-detail .d-title{margin:0 0 8px; font-size:16px; font-weight:800}
   .med-detail .d-hint{margin:0; font-size:14px; color:var(--dim)}
   .med-pt{cursor:pointer}
+  #medChart svg{touch-action:pan-y; user-select:none; -webkit-user-select:none}
   .med-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
   .med-history{margin-top:16px; border-top:1px solid var(--border)}
   .med-rec{border-bottom:1px solid var(--border)}
@@ -315,7 +316,7 @@
         <button type="button" class="med-expand" id="medExpand" aria-expanded="false">Expandir</button>
       </div>
       <div id="medChart"></div>
-      <div class="med-detail" id="medDetail"><p class="d-hint">Toque num ponto do gráfico para ver os dados daquela data.</p></div>
+      <div class="med-detail" id="medDetail"><p class="d-hint">Deslize o dedo pelo gráfico para navegar entre as datas.</p></div>
     </div>
     <div class="med-actions">
       <button type="button" class="btn btn-ghost btn-small" id="medToggleHistory" aria-expanded="false">Ver histórico completo</button>
@@ -910,7 +911,7 @@
   function detalheMedida(registros) {
     var box = document.getElementById("medDetail");
     if (medSel < 0 || !registros[medSel]) {
-      box.innerHTML = '<p class="d-hint">Toque num ponto do gráfico para ver os dados daquela data.</p>';
+      box.innerHTML = '<p class="d-hint">Deslize o dedo pelo gráfico para navegar entre as datas.</p>';
       return;
     }
     var r = registros[medSel], g = gordura(r);
@@ -969,11 +970,37 @@
     }).join("");
   }
 
-  document.getElementById("medChart").addEventListener("click", function (e) {
-    var alvo = e.target.closest ? e.target.closest(".med-pt") : null;
-    if (!alvo) return;
-    medSel = parseInt(alvo.getAttribute("data-i"), 10);
-    render();
+  var medChartEl = document.getElementById("medChart");
+  function medScrub(e) {
+    var svg = medChartEl.querySelector("svg");
+    if (!svg) return;
+    var rect = svg.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width * 640;
+    var registros = todos();
+    var t0 = new Date(registros[0][0] + "T12:00:00").getTime();
+    var t1 = new Date(registros[registros.length - 1][0] + "T12:00:00").getTime();
+    var melhor = 0, menorDist = Infinity;
+    registros.forEach(function (r, i) {
+      var t = new Date(r[0] + "T12:00:00").getTime();
+      var xr = 16 + (640 - 32) * (t - t0) / (t1 - t0 || 1);
+      var d = Math.abs(xr - x);
+      if (d < menorDist) { menorDist = d; melhor = i; }
+    });
+    if (melhor !== medSel) { medSel = melhor; render(); }
+  }
+  var medArrastando = false;
+  medChartEl.addEventListener("pointerdown", function (e) {
+    medArrastando = true;
+    if (medChartEl.setPointerCapture) {
+      try { medChartEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    medScrub(e);
+  });
+  medChartEl.addEventListener("pointermove", function (e) {
+    if (medArrastando) medScrub(e);
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    medChartEl.addEventListener(ev, function () { medArrastando = false; });
   });
   var btnExpand = document.getElementById("medExpand");
   btnExpand.addEventListener("click", function () {
