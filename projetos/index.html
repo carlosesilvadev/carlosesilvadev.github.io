@@ -1,67 +1,3 @@
-  var medSel = -1, medBig = false;
-  function grafico(registros) {
-    var W = 640, H = medBig ? 420 : 220, P = 16;
-    var t0 = new Date(registros[0][0] + "T12:00:00").getTime();
-    var t1 = new Date(registros[registros.length - 1][0] + "T12:00:00").getTime();
-    function xDe(r) {
-      var t = new Date(r[0] + "T12:00:00").getTime();
-      return P + (W - 2 * P) * (t - t0) / (t1 - t0 || 1);
-    }
-    function serie(idx, cor) {
-      var pts = registros.filter(function (r) { return r[idx] !== null; });
-      if (pts.length < 2) return "";
-      var vals = pts.map(function (r) { return r[idx]; });
-      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-      var folga = (hi - lo) * 0.15 || 1; lo -= folga; hi += folga;
-      function yDe(r) { return H - 30 - (H - 56) * (r[idx] - lo) / (hi - lo); }
-      var coords = pts.map(function (r) { return xDe(r).toFixed(0) + "," + yDe(r).toFixed(0); });
-      var pontos = pts.map(function (r) {
-        var i = registros.indexOf(r);
-        var sel = i === medSel;
-        return '<circle cx="' + xDe(r).toFixed(0) + '" cy="' + yDe(r).toFixed(0) +
-          '" r="' + (sel ? 7 : 4) + '" fill="' + cor + '"' +
-          (sel ? ' stroke="var(--surface)" stroke-width="2"' : "") + "/>";
-      }).join("");
-      return '<polyline points="' + coords.join(" ") + '" fill="none" stroke="' + cor +
-        '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + pontos;
-    }
-    var alvos = registros.map(function (r, i) {
-      return '<circle class="med-pt" data-i="' + i + '" cx="' + xDe(r).toFixed(0) +
-        '" cy="' + (H / 2) + '" r="26" fill="transparent"><title>' + dataBR(r[0]) + "</title></circle>";
-    }).join("");
-    var linhaSel = "";
-    if (medSel >= 0 && registros[medSel]) {
-      var xs = xDe(registros[medSel]).toFixed(0);
-      linhaSel = '<line x1="' + xs + '" y1="10" x2="' + xs + '" y2="' + (H - 30) +
-        '" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-        '<text x="' + xs + '" y="' + (H - 6) + '" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text)">' +
-        dataBR(registros[medSel][0]) + "</text>";
-    }
-    var ano0 = registros[0][0].slice(0, 4), ano1 = registros[registros.length - 1][0].slice(0, 4);
-    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gráfico de peso e abdômen de ' +
-      ano0 + " a " + ano1 + '">' + linhaSel +
-      serie(5, "var(--amber)") + serie(1, "var(--accent)") + alvos +
-      '<text x="' + P + '" y="' + (H - 6) + '" font-size="15" fill="var(--dim)">' + dataBR(registros[0][0]) + "</text>" +
-      '<text x="' + (W - P) + '" y="' + (H - 6) + '" font-size="15" text-anchor="end" fill="var(--dim)">' +
-      dataBR(registros[registros.length - 1][0]) + "</text></svg>";
-  }
-  function detalheMedida(registros) {
-    var box = document.getElementById("medDetail");
-    if (medSel < 0 || !registros[medSel]) {
-      box.innerHTML = '<p class="d-hint">Toque num ponto do gráfico para ver os dados daquela data.</p>';
-      return;
-    }
-    var r = registros[medSel], g = gordura(r);
-    var grade = CAMPOS.map(function (nome, i) {
-      if (r[i + 1] === null) return "";
-      return '<p><span class="l">' + nome + '</span><span class="v">' + fmt(r[i + 1]) +
-        (i === 0 ? " kg" : " cm") + "</span></p>";
-    }).join("");
-    box.innerHTML = '<p class="d-title">' + dataBR(r[0]) + " · " + fmt(r[1]) + " kg" +
-      (g !== null ? " · gordura ≈ " + fmt(g) + "%" : "") + " · IMC " + fmt(imc(r)) + "</p>" +
-      '<div class="med-grid">' + grade + "</div>";
-  }
-
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -924,34 +860,68 @@
     return s;
   }
 
+  var medSel = -1, medBig = false;
   function grafico(registros) {
-    var W = 640, H = 220, P = 14;
+    var W = 640, H = medBig ? 420 : 220, P = 16;
     var t0 = new Date(registros[0][0] + "T12:00:00").getTime();
     var t1 = new Date(registros[registros.length - 1][0] + "T12:00:00").getTime();
+    function xDe(r) {
+      var t = new Date(r[0] + "T12:00:00").getTime();
+      return P + (W - 2 * P) * (t - t0) / (t1 - t0 || 1);
+    }
     function serie(idx, cor) {
       var pts = registros.filter(function (r) { return r[idx] !== null; });
       if (pts.length < 2) return "";
       var vals = pts.map(function (r) { return r[idx]; });
       var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
       var folga = (hi - lo) * 0.15 || 1; lo -= folga; hi += folga;
-      var coords = pts.map(function (r) {
-        var t = new Date(r[0] + "T12:00:00").getTime();
-        var x = P + (W - 2 * P) * (t - t0) / (t1 - t0 || 1);
-        var y = H - 26 - (H - 52) * (r[idx] - lo) / (hi - lo);
-        return x.toFixed(0) + "," + y.toFixed(0);
-      });
-      var ultimo = coords[coords.length - 1].split(",");
+      function yDe(r) { return H - 30 - (H - 56) * (r[idx] - lo) / (hi - lo); }
+      var coords = pts.map(function (r) { return xDe(r).toFixed(0) + "," + yDe(r).toFixed(0); });
+      var pontos = pts.map(function (r) {
+        var i = registros.indexOf(r);
+        var sel = i === medSel;
+        return '<circle cx="' + xDe(r).toFixed(0) + '" cy="' + yDe(r).toFixed(0) +
+          '" r="' + (sel ? 7 : 4) + '" fill="' + cor + '"' +
+          (sel ? ' stroke="var(--surface)" stroke-width="2"' : "") + "/>";
+      }).join("");
       return '<polyline points="' + coords.join(" ") + '" fill="none" stroke="' + cor +
-        '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<circle cx="' + ultimo[0] + '" cy="' + ultimo[1] + '" r="5" fill="' + cor + '"/>';
+        '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + pontos;
+    }
+    var alvos = registros.map(function (r, i) {
+      return '<circle class="med-pt" data-i="' + i + '" cx="' + xDe(r).toFixed(0) +
+        '" cy="' + (H / 2) + '" r="26" fill="transparent"><title>' + dataBR(r[0]) + "</title></circle>";
+    }).join("");
+    var linhaSel = "";
+    if (medSel >= 0 && registros[medSel]) {
+      var xs = xDe(registros[medSel]).toFixed(0);
+      linhaSel = '<line x1="' + xs + '" y1="10" x2="' + xs + '" y2="' + (H - 30) +
+        '" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+        '<text x="' + xs + '" y="' + (H - 6) + '" font-size="15" font-weight="700" text-anchor="middle" fill="var(--text)">' +
+        dataBR(registros[medSel][0]) + "</text>";
     }
     var ano0 = registros[0][0].slice(0, 4), ano1 = registros[registros.length - 1][0].slice(0, 4);
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Gráfico de peso e abdômen de ' +
-      ano0 + " a " + ano1 + '">' +
-      serie(5, "var(--amber)") + serie(1, "var(--accent)") +
+      ano0 + " a " + ano1 + '">' + linhaSel +
+      serie(5, "var(--amber)") + serie(1, "var(--accent)") + alvos +
       '<text x="' + P + '" y="' + (H - 6) + '" font-size="15" fill="var(--dim)">' + dataBR(registros[0][0]) + "</text>" +
       '<text x="' + (W - P) + '" y="' + (H - 6) + '" font-size="15" text-anchor="end" fill="var(--dim)">' +
       dataBR(registros[registros.length - 1][0]) + "</text></svg>";
+  }
+  function detalheMedida(registros) {
+    var box = document.getElementById("medDetail");
+    if (medSel < 0 || !registros[medSel]) {
+      box.innerHTML = '<p class="d-hint">Toque num ponto do gráfico para ver os dados daquela data.</p>';
+      return;
+    }
+    var r = registros[medSel], g = gordura(r);
+    var grade = CAMPOS.map(function (nome, i) {
+      if (r[i + 1] === null) return "";
+      return '<p><span class="l">' + nome + '</span><span class="v">' + fmt(r[i + 1]) +
+        (i === 0 ? " kg" : " cm") + "</span></p>";
+    }).join("");
+    box.innerHTML = '<p class="d-title">' + dataBR(r[0]) + " · " + fmt(r[1]) + " kg" +
+      (g !== null ? " · gordura ≈ " + fmt(g) + "%" : "") + " · IMC " + fmt(imc(r)) + "</p>" +
+      '<div class="med-grid">' + grade + "</div>";
   }
 
   function render() {
