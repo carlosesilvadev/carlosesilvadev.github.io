@@ -538,32 +538,45 @@
 
   var at = function (h, m) { return h * 60 + (m || 0); };
 
-  // ===== produto-generico-v1: perfil e refeicoes do usuario =====
+  // ===== produto-generico-v1 + refeicoes-padrao-carlos-v1: perfil e refeicoes do usuario =====
   // Padrao limpo pra usuario novo; quem ja usava a versao pessoal migra
   // os dados dele pro armazenamento local (ver migrarLegado).
   var PERFIL_KEY = "meudia:perfil:v2";
   var MARCADORES_LEGADO = ["lista-de-tarefas-do-dia:v1", "meudia-medidas-extra-v1",
     "meudia:sync-stamps:v1", "meudia:sync-queue:v1"];
 
+  // refeicoes-padrao-carlos-v1: o modelo inicial sao as refeicoes reais
+  // do Carlos (pedido dele), tudo editavel; nome e peso comecam vazios.
+  var FOTOS_PADRAO = {
+    "cafe-da-manha": "fotos/cafe-da-manha.jpg", "almoco": "fotos/almoco.jpg",
+    "lanche": "fotos/lanche.jpg", "jantar": "fotos/jantar.jpg", "ceia": "fotos/ceia.jpg"
+  };
   function refeicoesPadrao() {
     return [
       { id: "cafe-da-manha", titulo: "Café da manhã", horario: "08:00", duracao: 60, icone: "coffee",
-        nota: "Comece o dia com calma.", foto: null,
-        itens: [["Pão", "1 un."], ["Café com leite", "200 ml"], ["Fruta", "1 un."]] },
+        nota: "Comece o dia com calma.", foto: FOTOS_PADRAO["cafe-da-manha"], kcal: 420,
+        itens: [["Pão francês", "1 un. · 50 g"], ["Margarina", "10 g"], ["Café com leite", "200 ml"],
+          ["Açúcar", "até 10 g"], ["Mamão picado (ou banana)", "120 g (100 g)"]] },
       { id: "almoco", titulo: "Almoço", horario: "12:00", duracao: 60, icone: "utensils",
-        nota: "", foto: null,
-        itens: [["Arroz", "150 g"], ["Feijão", "120 g"], ["Proteína", "120 g"], ["Legumes e salada", "à vontade"]] },
+        nota: "", foto: FOTOS_PADRAO["almoco"], kcal: 740,
+        itens: [["Arroz branco cozido", "150 g"], ["Feijão cozido com caldo", "120 g"],
+          ["Carne bovina magra cozida", "120 g"], ["Legumes cozidos", "120 g"],
+          ["Suco natural", "200 ml"], ["Sobremesa", "60 g"]] },
       { id: "lanche", titulo: "Lanche da tarde", horario: "15:00", duracao: 45, icone: "cookie",
-        nota: "", foto: null,
-        itens: [["Fruta ou iogurte", "1 un."], ["Castanhas", "30 g"]] },
+        nota: "Funciona como pré-treino.", foto: FOTOS_PADRAO["lanche"], kcal: 225,
+        itens: [["Chá mate ou preto", "200 ml"], ["Açúcar", "5 g"], ["Cream cracker", "2 un. · 9 g"],
+          ["Biscoito maizena", "2 un. · 9 g"], ["Torrada", "2 un. · 14 g"], ["Margarina", "10 g"]] },
       { id: "academia", titulo: "Academia", horario: "16:30", duracao: 60, icone: "dumbbell",
         nota: "", foto: null, itens: [["Treino", "45 a 60 min"]] },
       { id: "jantar", titulo: "Jantar", horario: "18:00", duracao: 60, icone: "salad",
-        nota: "", foto: null,
-        itens: [["Arroz ou batata", "120 g"], ["Proteína", "120 g"], ["Legumes", "100 g"]] },
+        nota: "Pós-treino: arroz, feijão e proteína para recuperar.", foto: FOTOS_PADRAO["jantar"], kcal: 640,
+        itens: [["Arroz branco cozido", "120 g"], ["Feijão cozido com caldo", "100 g"],
+          ["Frango sem pele cozido", "120 g"], ["Legumes cozidos", "100 g"],
+          ["Suco natural", "200 ml"], ["Sobremesa", "60 g"]] },
       { id: "ceia", titulo: "Ceia", horario: "20:00", duracao: 60, icone: "moon",
-        nota: "Última refeição do dia.", foto: null,
-        itens: [["Chá", "200 ml"], ["Pão ou fruta", "1 un."]] }
+        nota: "Última refeição do dia.", foto: FOTOS_PADRAO["ceia"], kcal: 240,
+        itens: [["Chá mate ou preto", "200 ml"], ["Açúcar", "5 g"],
+          ["Pão sovado", "1 un. · 60 g"], ["Creme de queijo", "15 g"]] }
     ];
   }
   function perfilPadrao() {
@@ -587,6 +600,11 @@
   if (!perfil) {
     perfil = perfilPadrao();
     if (aparelhoLegado) { perfil.legado = true; perfil.legadoPendente = true; perfil.onboarded = true; }
+    salvarPerfil(false, true);
+  } else if (!perfil.legado && !perfil.atualizado_em) {
+    // abriu a versao generica mas nunca editou: troca pelo padrao novo,
+    // sem duplicar nem tocar em quem ja migrou/editou (ts > 0)
+    perfil.refeicoes = refeicoesPadrao();
     salvarPerfil(false, true);
   }
   function salvarPerfil(avisarSync, manterTs) {
@@ -711,7 +729,11 @@
         nome: perfil.nome, alturaCm: perfil.alturaCm, legado: !!perfil.legado,
         atualizado_em: perfil.atualizado_em,
         refeicoes: perfil.refeicoes.map(function (r) {
-          var c = {}; Object.keys(r).forEach(function (k) { if (k !== "foto") c[k] = r[k]; });
+          var c = {};
+          Object.keys(r).forEach(function (k) {
+            if (k !== "foto") c[k] = r[k];
+            else c.foto = (r.foto && r.foto.indexOf("data:") !== 0) ? r.foto : null;
+          });
           return c;
         })
       };
@@ -725,7 +747,9 @@
       perfil.legado = perfil.legado || !!remoto.legado;
       perfil.refeicoes = remoto.refeicoes.map(function (r) {
         var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; });
-        c.foto = fotosLocais[r.id] || null;
+        c.foto = (fotosLocais[r.id] && fotosLocais[r.id].indexOf("data:") === 0)
+          ? fotosLocais[r.id]
+          : (r.foto !== undefined ? r.foto : (FOTOS_PADRAO[r.id] || null));
         return c;
       });
       perfil.onboarded = true;
