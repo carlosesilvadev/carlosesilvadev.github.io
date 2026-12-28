@@ -9,8 +9,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f6f1" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e130f" />
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("esteira:theme:v1")==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6ff" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1626" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -18,33 +19,59 @@
 <title>Lista de tarefas do dia</title>
 <style>
   :root{
+    /* azul-portfolio-v1: mesma marca da Esteira; ambar/terra semanticos intactos */
     color-scheme: light dark;
-    --bg:#f3f6f1; --surface:#ffffff; --surface-alt:#e9f0e6;
-    --text:#1b241d; --dim:#5c6b5f; --border:#dde5da;
-    --accent:#166534; --on-accent:#ffffff;
-    --amber:#b45309; --amber-bg:#fdf0dc; --terra:#c2410c;
-    --shadow:0 1px 3px rgba(27,36,29,.08);
+    --bg:#f4f6ff; --surface:#ffffff; --surface-alt:#e6ecfa;
+    --text:#141c28; --dim:#4e5d73; --border:#d4deef;
+    --accent:#2b5ce6; --on-accent:#ffffff; --brand:#4a7dff; --petrol:#30455a;
+    --amber:#b45309; --amber-bg:#fef3c7; --terra:#c2410c;
+    --done:#15803d; --on-done:#ffffff;
+    --shadow:0 1px 3px rgba(20,35,64,.12);
     --radius:16px;
+    --glass:rgba(255,255,255,.62); --glass-soft:rgba(255,255,255,.45);
+    --glass-border:rgba(255,255,255,.75); --glass-shadow:0 10px 30px rgba(32,64,140,.16);
+    --page-grad:radial-gradient(120% 60% at 15% 0%, #cfdefe 0%, rgba(207,222,254,0) 55%),
+      radial-gradient(100% 50% at 90% 12%, #d9f0fb 0%, rgba(217,240,251,0) 50%),
+      linear-gradient(180deg,#f4f6ff,#e4ebfb);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a1626; --surface:#12233a; --surface-alt:#1a2f4a;
+    --text:#edf3ff; --dim:#a9bcd6; --border:#263d5c;
+    --accent:#6ea8ff; --on-accent:#071426; --brand:#4a7dff; --petrol:#30455a;
+    --amber:#fbbf24; --amber-bg:#2e2410; --terra:#fb923c;
+    --done:#4ade80; --on-done:#052e12;
+    --shadow:0 1px 3px rgba(0,0,0,.35);
+    --glass:rgba(18,35,58,.58); --glass-soft:rgba(18,35,58,.42);
+    --glass-border:rgba(255,255,255,.16); --glass-shadow:0 12px 32px rgba(0,0,0,.45);
+    --page-grad:radial-gradient(120% 60% at 15% 0%, #16355e 0%, rgba(22,53,94,0) 55%),
+      radial-gradient(100% 50% at 90% 12%, #123a4d 0%, rgba(18,58,77,0) 50%),
+      linear-gradient(180deg,#0a1626,#071020);
   }
   @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0e130f; --surface:#18201a; --surface-alt:#212c23;
-      --text:#edf3ec; --dim:#9db3a2; --border:#2a382d;
-      --accent:#4ade80; --on-accent:#052e12;
+    :root:not([data-theme="light"]){
+      --bg:#0a1626; --surface:#12233a; --surface-alt:#1a2f4a;
+      --text:#edf3ff; --dim:#a9bcd6; --border:#263d5c;
+      --accent:#6ea8ff; --on-accent:#071426; --brand:#4a7dff; --petrol:#30455a;
       --amber:#fbbf24; --amber-bg:#2e2410; --terra:#fb923c;
+      --done:#4ade80; --on-done:#052e12;
       --shadow:0 1px 3px rgba(0,0,0,.35);
+      --glass:rgba(18,35,58,.58); --glass-soft:rgba(18,35,58,.42);
+      --glass-border:rgba(255,255,255,.16); --glass-shadow:0 12px 32px rgba(0,0,0,.45);
+      --page-grad:radial-gradient(120% 60% at 15% 0%, #16355e 0%, rgba(22,53,94,0) 55%),
+        radial-gradient(100% 50% at 90% 12%, #123a4d 0%, rgba(18,58,77,0) 50%),
+        linear-gradient(180deg,#0a1626,#071020);
     }
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
-    margin:0; background:var(--bg); color:var(--text);
+    margin:0; background:var(--page-grad); background-attachment:fixed; color:var(--text);
     font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   button{font:inherit; cursor:pointer; min-height:44px}
   button:disabled{cursor:default; opacity:.45}
-  button:focus-visible,a:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
   img{display:block; max-width:100%}
   .wrap{width:100%; max-width:1040px; margin:0 auto; padding:24px 16px 40px}
   @media (min-width:640px){.wrap{padding:32px 24px 48px}}
@@ -53,12 +80,13 @@
   @media (min-width:640px){h1{font-size:40px}}
   .subtitle{margin:6px 0 0; font-size:16px; color:var(--dim)}
 
-  header{position:relative; padding-right:56px}
+  header{position:relative; padding-right:108px}
   .bell-btn{
     position:absolute; top:0; right:0; width:44px; height:44px; min-height:44px;
-    border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    border-radius:50%; border:1px solid var(--glass-border); background:var(--glass-soft);
     color:var(--dim); display:inline-flex; align-items:center; justify-content:center;
     padding:0; box-shadow:var(--shadow);
+    backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5);
   }
   .bell-btn svg{width:21px; height:21px}
   .bell-btn .slash{display:block}
@@ -80,9 +108,58 @@
   .btn-primary{background:var(--accent); color:var(--on-accent)}
   .btn-ghost{background:transparent; color:var(--text); box-shadow:inset 0 0 0 1px var(--border)}
   .card{
-    background:var(--surface); border-radius:var(--radius);
-    box-shadow:var(--shadow); border:1px solid var(--border);
+    background:var(--glass); border-radius:var(--radius);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.55);
+    backdrop-filter:blur(18px) saturate(1.6); -webkit-backdrop-filter:blur(18px) saturate(1.6);
   }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card,.settings-menu,.auth-card{background:var(--surface)}
+    .bell-btn,.settings-btn{background:var(--surface)}
+  }
+  .settings-wrap{position:absolute; top:0; right:52px}
+  .settings-btn{
+    width:44px; height:44px; min-height:44px; border-radius:50%;
+    border:1px solid var(--glass-border); background:var(--glass-soft);
+    color:var(--dim); display:inline-flex; align-items:center; justify-content:center;
+    padding:0; box-shadow:var(--shadow);
+    backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5);
+  }
+  .settings-menu{position:absolute; top:52px; right:0; z-index:40; background:var(--glass);
+    border:1px solid var(--glass-border); border-radius:16px;
+    box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.55);
+    backdrop-filter:blur(22px) saturate(1.7); -webkit-backdrop-filter:blur(22px) saturate(1.7);
+    padding:8px; min-width:240px}
+  .settings-menu[hidden]{display:none !important}
+  .settings-item{display:flex; align-items:center; gap:10px; width:100%; min-height:44px;
+    padding:10px 12px; border:0; border-radius:10px; background:transparent;
+    color:var(--text); font:inherit; font-weight:600; text-align:left}
+  .settings-item:active{background:var(--surface-alt)}
+  .settings-item .acc-label{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .sync-status{margin:2px 12px 8px; font-size:12px; color:var(--dim); line-height:1.4}
+  .auth-modal[hidden]{display:none !important}
+  .auth-modal{position:fixed; inset:0; z-index:50; display:flex; align-items:center;
+    justify-content:center; padding:20px; background:rgba(4,12,26,.55); backdrop-filter:blur(4px)}
+  .auth-card{background:var(--glass); color:var(--text); border-radius:20px; padding:22px;
+    width:min(100%,360px); border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.55);
+    backdrop-filter:blur(22px) saturate(1.7); -webkit-backdrop-filter:blur(22px) saturate(1.7)}
+  .auth-card h2{margin:0 0 8px} .auth-card p{color:var(--dim); line-height:1.45}
+  .auth-card label{display:block; margin-top:12px; font-weight:700}
+  .auth-card input[type="email"],.auth-card input[type="password"]{width:100%; font:inherit;
+    font-size:16px; font-weight:600; padding:12px; margin-top:6px; border-radius:14px;
+    border:1px solid var(--border); background:var(--glass-soft); color:var(--text)}
+  .auth-msg{margin:12px 0 0; font-size:14px; line-height:1.45}
+  .auth-msg.erro{color:#dc2626} .auth-msg.ok{color:var(--done)}
+  .auth-row{display:flex; gap:10px; margin-top:16px} .auth-row .btn{flex:1}
+  .auth-links{display:flex; justify-content:space-between; gap:10px; margin-top:14px; flex-wrap:wrap}
+  .auth-link{border:0; background:transparent; color:var(--accent); font-weight:700; padding:8px 2px; min-height:44px}
+  .toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translate(-50%,16px); z-index:60; max-width:min(88%,420px); width:max-content;
+    padding:12px 18px; border-radius:999px; background:var(--petrol); color:#fff;
+    font-size:14px; font-weight:700; text-align:center; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease; box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
   .progress-card{margin-top:18px; padding:16px}
   .progress-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px}
   .progress-label{margin:0; font-size:16px; font-weight:700}
@@ -270,6 +347,16 @@
     <h1 id="greeting">Olá, Carlos</h1>
     <p class="subtitle">Suas refeições e o treino de hoje, nos horários de sempre.</p>
 
+    <div class="settings-wrap">
+      <button type="button" class="settings-btn" id="settingsBtn" aria-label="Ajustes" aria-haspopup="true" aria-expanded="false" title="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <div class="settings-menu" id="settingsMenu" hidden>
+        <button type="button" class="settings-item" id="themeBtn"><svg id="themeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Tema claro/escuro</button>
+        <button type="button" class="settings-item" id="accountBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> <span class="acc-label" id="accountLabel">Entrar / Criar conta</span></button>
+        <p class="sync-status" id="syncStatus">Sem conta: dados só neste aparelho</p>
+        <button type="button" class="settings-item" id="logoutBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg> Sair da conta</button>
+      </div>
+    </div>
+
     <button type="button" class="bell-btn" id="pushBtn" aria-label="Ativar notificações" title="Ativar notificações">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg>
       <span class="dot"></span>
@@ -329,9 +416,32 @@
         <button type="submit" class="btn btn-primary btn-small">Salvar medição</button>
       </div>
       <p class="med-msg" id="medMsg" aria-live="polite"></p>
-      <p class="foot">Altura considerada: 1,68 m. A gordura é estimada pela fita (pescoço + abdômen + altura). Medições novas ficam salvas neste aparelho.</p>
+      <p class="foot" id="medSyncNote">Altura considerada: 1,68 m. A gordura é estimada pela fita (pescoço + abdômen + altura). Sem conta, medições novas ficam salvas só neste aparelho.</p>
     </form>
   </section>
+
+  <div class="auth-modal" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <h2 id="authTitle">Entrar</h2>
+      <p>É a mesma conta do app Esteira. Com ela, tema e peso/medidas sincronizam entre seus aparelhos. Sem conta, tudo continua funcionando só neste aparelho.</p>
+      <form id="authForm" novalidate>
+        <label for="authEmail">E-mail</label>
+        <input type="email" id="authEmail" autocomplete="email" inputmode="email" placeholder="voce@email.com">
+        <label for="authPassword">Senha</label>
+        <input type="password" id="authPassword" autocomplete="current-password" placeholder="Sua senha">
+        <p class="auth-msg" id="authMsg" aria-live="polite"></p>
+        <div class="auth-row">
+          <button type="button" class="btn btn-ghost" id="authCancel">Agora não</button>
+          <button type="submit" class="btn btn-primary" id="authSubmit">Entrar</button>
+        </div>
+      </form>
+      <div class="auth-links">
+        <button type="button" class="auth-link" id="authToggle">Ainda não tenho conta</button>
+        <button type="button" class="auth-link" id="authForgot">Esqueci a senha</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
 
   <noscript>
     <p class="foot">Ative o JavaScript para marcar as tarefas. Rotina: trabalho 07:00–16:00 · café da manhã 08:00 · almoço 12:00 · lanche 15:00 · academia 16:30–17:30 · jantar 18:00 · ceia 20:00.</p>
@@ -831,14 +941,31 @@
   var HISTORICO = [["2023-05-13",64.8,null,null,null,null,null,null,null,null,null,null,null,null],["2023-05-24",66.55,null,null,null,null,null,null,null,null,null,null,null,null],["2023-06-06",67.6,null,null,null,null,null,null,null,null,null,null,null,null],["2023-08-16",71.0,null,null,null,null,null,null,null,null,null,null,null,null],["2023-09-27",72.9,39.7,113.8,104.0,87.3,85.0,95.5,35.5,35.1,53.3,53.0,36.5,36.0],["2023-11-05",73.6,40.0,115.0,104.5,87.7,86.0,96.5,36.0,34.8,54.5,54.5,35.6,36.1],["2023-12-05",72.8,39.0,114.5,102.8,87.4,86.5,97.8,35.5,34.6,58.4,58.6,37.5,37.2],["2024-01-02",75.6,39.0,114.0,102.0,86.8,86.5,98.0,36.0,36.0,58.0,58.0,38.0,37.9],["2024-05-23",74.5,null,null,null,null,null,null,null,null,null,null,null,null],["2024-06-04",75.9,39.0,115.5,101.0,90.5,88.5,98.3,35.2,34.7,57.5,58.4,35.5,36.7],["2024-07-03",76.0,39.1,116.6,100.5,92.0,88.0,99.1,35.3,34.5,57.0,57.5,36.6,37.2],["2024-08-01",75.4,39.5,116.5,103.5,90.0,88.0,100.2,35.5,35.4,57.5,57.5,37.5,37.0],["2024-09-02",76.0,39.5,117.0,104.8,90.7,88.0,99.7,36.0,35.6,57.5,57.0,37.2,37.6],["2024-10-03",72.8,38.7,117.0,103.0,86.0,86.9,96.8,35.9,35.0,56.0,55.9,36.6,36.8],["2024-11-01",73.0,38.2,116.9,99.3,85.5,86.5,96.8,35.9,34.9,55.0,55.9,37.2,37.8],["2024-12-04",72.5,39.0,115.5,101.0,83.2,86.0,97.0,35.3,34.5,54.2,55.5,36.4,37.0],["2025-04-07",70.6,38.2,112.2,100.0,83.5,85.0,95.5,34.9,35.5,53.9,53.0,37.0,37.3],["2025-05-05",70.1,38.2,111.4,101.1,83.1,85.2,95.2,34.0,34.2,52.7,53.2,36.0,36.4],["2025-07-02",69.9,37.4,112.0,101.6,84.0,84.2,94.5,34.9,34.2,53.0,53.6,36.0,36.6],["2025-10-01",71.4,38.0,112.5,101.5,83.9,86.0,96.4,35.3,35.3,53.3,54.0,37.0,37.3],["2026-12-26",77.7,38.8,117.3,102.2,94.7,90.5,101.0,35.7,35.0,55.4,56.4,37.7,37.2]];
   var CHAVE = "meudia-medidas-extra-v1";
 
+  function chaveReg(r) { return JSON.stringify(r); }
+  function valido(r) {
+    return Array.isArray(r) && typeof r[0] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r[0]) &&
+      typeof r[1] === "number" && isFinite(r[1]) && r[1] > 0;
+  }
   function extras() {
     try {
       var v = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-      return Array.isArray(v) ? v : [];
+      if (!Array.isArray(v)) return [];
+      var vistos = {}, out = [];
+      v.forEach(function (r) {
+        if (!valido(r)) return;
+        var k = chaveReg(r);
+        if (!vistos[k]) { vistos[k] = 1; out.push(r); }
+      });
+      return out;
     } catch (e) { return []; }
   }
   function todos() {
-    return HISTORICO.concat(extras()).slice().sort(function (a, b) {
+    var vistos = {}, out = [];
+    HISTORICO.concat(extras()).forEach(function (r) {
+      var k = chaveReg(r);
+      if (!vistos[k]) { vistos[k] = 1; out.push(r); }
+    });
+    return out.sort(function (a, b) {
       return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
     });
   }
@@ -1058,11 +1185,463 @@
     catch (e) { return mostrar("Não consegui salvar neste aparelho."); }
     CAMPOS.forEach(function (_, i) { document.getElementById("medF" + i).value = ""; });
     render();
-    mostrar("Medição de " + dataBR(data) + " salva neste aparelho.");
+    mostrar("Medição de " + dataBR(data) + " salva.");
+    try { document.dispatchEvent(new CustomEvent("meudia:medicao-salva")); } catch (e) {}
   });
+
+  // ponte pro modulo de conta/sincronizacao
+  window.__meudiaMedidas = {
+    extras: extras,
+    salvarExtras: function (lista) {
+      try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) {}
+      render();
+    },
+    chaveReg: chaveReg,
+    valido: valido
+  };
 
   render();
 })();
 </script>
+<script>
+(function () {
+  "use strict";
+  // --- Conta e sincronizacao (mesma conta Supabase da Esteira) meudia-conta-v1 ---
+  // Mesmo dominio da Esteira: sessao e tema usam as mesmas chaves locais,
+  // entao entrar num app ja deixa o outro conectado neste navegador.
+  // Chave publishable e publica por desenho; a seguranca vem do RLS por usuario.
+  var SB_URL = "https://opuioeoqrfmcrusuajyv.supabase.co";
+  var SB_KEY = "sb_publishable_dpImRuFkpOt4rs2v6dKIeQ_WRTW8yWg";
+  var AUTH_KEY = "esteira:auth:v1";
+  var THEME_KEY = "esteira:theme:v1";
+  var STAMPS_KEY = "meudia:sync-stamps:v1";
+  var QUEUE_KEY = "meudia:sync-queue:v1";
+
+  var authSession = null;
+  try { authSession = JSON.parse(window.localStorage.getItem(AUTH_KEY) || "null"); } catch (e) {}
+  var syncStamps = {};
+  try { syncStamps = JSON.parse(window.localStorage.getItem(STAMPS_KEY) || "{}"); } catch (e) {}
+  var syncQueue = [];
+  try { syncQueue = JSON.parse(window.localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) {}
+  if (!Array.isArray(syncQueue)) syncQueue = [];
+  var syncBusy = false, syncAgain = false;
+  var syncState = authSession ? "pendente" : "local";
+
+  function saveLocal() {
+    try {
+      window.localStorage.setItem(STAMPS_KEY, JSON.stringify(syncStamps));
+      window.localStorage.setItem(QUEUE_KEY, JSON.stringify(syncQueue));
+    } catch (e) {}
+  }
+  var toastTimer = null;
+  function showToast(txt) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = txt;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4200);
+  }
+  function syncUi() {
+    var label = document.getElementById("accountLabel");
+    var status = document.getElementById("syncStatus");
+    var out = document.getElementById("logoutBtn");
+    var note = document.getElementById("medSyncNote");
+    if (label) label.textContent = authSession && authSession.user
+      ? (authSession.user.email || "Minha conta") : "Entrar / Criar conta";
+    if (out) out.hidden = !authSession;
+    if (status) {
+      var txt;
+      if (!authSession) txt = "Sem conta: dados só neste aparelho";
+      else if (syncState === "sincronizando") txt = "Sincronizando…";
+      else if (syncState === "sincronizado") txt = "✓ Sincronizado";
+      else if (syncState === "erro") txt = "Sincronização pendente — tento de novo ao reconectar";
+      else txt = "Sincronização pendente";
+      status.textContent = txt;
+    }
+    if (note) note.textContent = "Altura considerada: 1,68 m. A gordura é estimada pela fita " +
+      "(pescoço + abdômen + altura). " + (authSession
+        ? "Logado: medições novas sincronizam com seus outros aparelhos."
+        : "Sem conta, medições novas ficam salvas só neste aparelho.");
+  }
+  function queueSync(kind) {
+    if (kind === "profile") syncStamps.profile = Date.now();
+    if (syncQueue.indexOf(kind) < 0) syncQueue.push(kind);
+    saveLocal();
+    if (authSession && syncState === "sincronizado") syncState = "pendente";
+    syncUi();
+    scheduleSync();
+  }
+  var syncTimer = null;
+  function scheduleSync() {
+    if (!authSession) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { fullSync(); }, 800);
+  }
+
+  // --- tema (dark padrao, escolha salva, sincronizado pela conta) ---
+  function currentTheme() {
+    try { return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; }
+    catch (e) { return "dark"; }
+  }
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    var ic = document.getElementById("themeIcon");
+    if (ic) ic.innerHTML = t !== "light"
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+      : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  }
+  applyTheme(currentTheme());
+
+  function sbFetch(path, opts) {
+    opts = opts || {};
+    var headers = { "apikey": SB_KEY, "Content-Type": "application/json" };
+    if (opts.auth && authSession) headers["Authorization"] = "Bearer " + authSession.access_token;
+    if (opts.prefer) headers["Prefer"] = opts.prefer;
+    return fetch(SB_URL + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (!r.ok) {
+          var msg = (data && (data.msg || data.message || data.error_description || data.error)) || ("HTTP " + r.status);
+          var err = new Error(msg); err.status = r.status; err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function saveSession(data) {
+    if (!data || !data.access_token) return;
+    authSession = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+      user: data.user ? { id: data.user.id, email: data.user.email } : (authSession && authSession.user)
+    };
+    try { window.localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (e) {}
+    syncUi();
+  }
+  function clearSession() {
+    authSession = null;
+    try { window.localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    syncState = "local";
+    syncUi();
+  }
+  function ensureFreshSession() {
+    if (!authSession) return Promise.reject(new Error("sem sessão"));
+    var now = Math.floor(Date.now() / 1000);
+    if (authSession.expires_at && authSession.expires_at - now > 60) return Promise.resolve();
+    if (!authSession.refresh_token) return Promise.reject(new Error("sessão expirada"));
+    return sbFetch("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", body: { refresh_token: authSession.refresh_token }
+    }).then(saveSession);
+  }
+  function sbRest(path, opts) {
+    opts = opts || {}; opts.auth = true;
+    return ensureFreshSession().then(function () { return sbFetch(path, opts); })
+      .catch(function (err) {
+        if (err && err.status === 401 && authSession && authSession.refresh_token) {
+          var rt = authSession.refresh_token;
+          return sbFetch("/auth/v1/token?grant_type=refresh_token", {
+            method: "POST", body: { refresh_token: rt }
+          }).then(function (data) { saveSession(data); return sbFetch(path, opts); });
+        }
+        throw err;
+      });
+  }
+
+  function fullSync() {
+    if (!authSession || !authSession.user) return Promise.resolve();
+    if (syncBusy) { syncAgain = true; return Promise.resolve(); }
+    syncBusy = true; syncState = "sincronizando"; syncUi();
+    var uid = authSession.user.id;
+    return Promise.all([
+      sbRest("/rest/v1/profiles?select=*&id=eq." + uid),
+      sbRest("/rest/v1/settings?select=*&user_id=eq." + uid)
+    ]).then(function (res) {
+      var cloudProfile = res[0] && res[0][0];
+      var cloudSettings = res[1] && res[1][0];
+      var chain = Promise.resolve();
+
+      // Tema: vale o mais recente (mesma regra da Esteira), preservando idade/cenario
+      chain = chain.then(function () {
+        var cloudTs = cloudProfile && cloudProfile.atualizado_em
+          ? Date.parse(cloudProfile.atualizado_em) : 0;
+        var localTs = syncStamps.profile || 0;
+        var temaLocal = null;
+        try { temaLocal = window.localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (cloudProfile && cloudTs > localTs) {
+          if (cloudProfile.tema === "dark" || cloudProfile.tema === "light") {
+            try { window.localStorage.setItem(THEME_KEY, cloudProfile.tema); } catch (e) {}
+            applyTheme(cloudProfile.tema);
+          }
+          syncStamps.profile = cloudTs; saveLocal();
+          return null;
+        }
+        if (temaLocal === "dark" || temaLocal === "light") {
+          if (!cloudProfile || localTs > cloudTs || cloudProfile.tema !== temaLocal) {
+            var ts = Math.max(localTs, Date.now());
+            var body = {
+              id: uid,
+              idade: cloudProfile ? cloudProfile.idade : null,
+              tema: temaLocal,
+              cenario: cloudProfile ? cloudProfile.cenario : null,
+              atualizado_em: new Date(ts).toISOString()
+            };
+            return sbRest("/rest/v1/profiles?on_conflict=id", {
+              method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: body
+            }).then(function () { syncStamps.profile = ts; saveLocal(); });
+          }
+        }
+        return null;
+      });
+
+      // Peso/medidas: uniao sem duplicar dentro de settings.dados._meudia,
+      // preservando as chaves da Esteira (HIIT etc.) e o atualizado_em da linha
+      // pra nao interferir na regra de "mais recente" dela.
+      chain = chain.then(function () {
+        var ponte = window.__meudiaMedidas;
+        if (!ponte) return null;
+        var dados = cloudSettings && cloudSettings.dados && typeof cloudSettings.dados === "object"
+          ? cloudSettings.dados : {};
+        var nuvem = dados._meudia && Array.isArray(dados._meudia.medidas)
+          ? dados._meudia.medidas.filter(ponte.valido) : [];
+        var vistos = {}, merged = [];
+        nuvem.concat(ponte.extras()).forEach(function (r) {
+          var k = ponte.chaveReg(r);
+          if (!vistos[k]) { vistos[k] = 1; merged.push(r); }
+        });
+        merged.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+        ponte.salvarExtras(merged);
+        var nuvemKeys = {};
+        nuvem.forEach(function (r) { nuvemKeys[ponte.chaveReg(r)] = 1; });
+        var temNovo = merged.some(function (r) { return !nuvemKeys[ponte.chaveReg(r)]; });
+        if (!temNovo && cloudSettings) return null;
+        var novosDados = {};
+        Object.keys(dados).forEach(function (k) { novosDados[k] = dados[k]; });
+        novosDados._meudia = { medidas: merged, atualizado_em: Date.now() };
+        return sbRest("/rest/v1/settings?on_conflict=user_id", {
+          method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+          body: {
+            user_id: uid,
+            dados: novosDados,
+            atualizado_em: cloudSettings && cloudSettings.atualizado_em
+              ? cloudSettings.atualizado_em : new Date().toISOString()
+          }
+        });
+      });
+
+      return chain;
+    }).then(function () {
+      syncQueue = [];
+      syncState = "sincronizado";
+      saveLocal(); syncUi();
+    }).catch(function (err) {
+      syncState = "erro";
+      syncUi();
+      if (err && err.status === 401) {
+        clearSession();
+        showToast("Sessão expirada. Entre de novo pra sincronizar.");
+      }
+    }).then(function () {
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(); }
+    });
+  }
+
+  // --- menu de ajustes ---
+  (function initMenu() {
+    var btn = document.getElementById("settingsBtn");
+    var menu = document.getElementById("settingsMenu");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var abrir = menu.hidden;
+      menu.hidden = !abrir;
+      btn.setAttribute("aria-expanded", String(abrir));
+    });
+    document.addEventListener("click", function (e) {
+      if (!menu.hidden && !menu.contains(e.target)) {
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.getElementById("themeBtn").addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      try { window.localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+      queueSync("profile");
+    });
+  })();
+
+  // --- UI da conta ---
+  var authMode = "entrar";
+  function authMsg(txt, ok) {
+    var el = document.getElementById("authMsg");
+    if (!el) return;
+    el.textContent = txt || "";
+    el.className = "auth-msg" + (txt ? (ok ? " ok" : " erro") : "");
+  }
+  function authErrorPt(err) {
+    var m = String(err && err.message || err || "");
+    if (/invalid login credentials/i.test(m)) return "E-mail ou senha incorretos.";
+    if (/email not confirmed/i.test(m)) return "Confirme seu e-mail pelo link que enviamos e tente entrar de novo.";
+    if (/already registered|already exists/i.test(m)) return "Este e-mail já tem conta. Toque em “Já tenho conta” e entre.";
+    if (/password.*(at least|6)/i.test(m)) return "A senha precisa ter pelo menos 6 caracteres.";
+    if (/invalid email|unable to validate email/i.test(m)) return "Confira o e-mail digitado.";
+    if (/rate limit|too many/i.test(m)) return "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
+    if (/failed to fetch|network/i.test(m)) return "Sem conexão agora. Confira a internet e tente de novo.";
+    return "Não deu certo (" + m + "). Tente de novo.";
+  }
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById("authTitle").textContent = mode === "criar" ? "Criar conta" : "Entrar";
+    document.getElementById("authSubmit").textContent = mode === "criar" ? "Criar conta" : "Entrar";
+    document.getElementById("authToggle").textContent = mode === "criar"
+      ? "Já tenho conta" : "Ainda não tenho conta";
+    document.getElementById("authForgot").hidden = mode === "criar";
+    document.getElementById("authPassword").setAttribute("autocomplete",
+      mode === "criar" ? "new-password" : "current-password");
+    authMsg("");
+  }
+  function openAuth() {
+    var m = document.getElementById("authModal");
+    var menu = document.getElementById("settingsMenu");
+    if (menu) menu.hidden = true;
+    if (m) { m.hidden = false; setAuthMode(authMode); }
+    var email = document.getElementById("authEmail");
+    if (email) setTimeout(function () { email.focus(); }, 60);
+  }
+  function closeAuth() {
+    var m = document.getElementById("authModal");
+    if (m) m.hidden = true;
+  }
+  function afterLogin(welcome) {
+    closeAuth();
+    syncState = "pendente"; syncUi();
+    showToast(welcome || "Conta conectada ✓ Sincronizando seus dados…");
+    fullSync();
+  }
+  (function initAuth() {
+    var accountBtn = document.getElementById("accountBtn");
+    var logoutBtn = document.getElementById("logoutBtn");
+    var modal = document.getElementById("authModal");
+    if (!accountBtn || !modal) return;
+    accountBtn.addEventListener("click", function () {
+      if (authSession) {
+        var menu = document.getElementById("settingsMenu");
+        if (menu) menu.hidden = true;
+        showToast("Conectado como " + (authSession.user && authSession.user.email || "sua conta"));
+        fullSync();
+      } else openAuth();
+    });
+    if (logoutBtn) logoutBtn.addEventListener("click", function () {
+      var menu = document.getElementById("settingsMenu");
+      if (menu) menu.hidden = true;
+      var done = function () {
+        clearSession();
+        showToast("Você saiu. Seus dados continuam neste aparelho.");
+      };
+      if (authSession) {
+        sbFetch("/auth/v1/logout", { method: "POST", auth: true }).then(done, done);
+      } else done();
+    });
+    document.getElementById("authToggle").addEventListener("click", function () {
+      setAuthMode(authMode === "criar" ? "entrar" : "criar");
+    });
+    document.getElementById("authCancel").addEventListener("click", closeAuth);
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeAuth(); });
+    document.getElementById("authForgot").addEventListener("click", function () {
+      var email = document.getElementById("authEmail").value.trim();
+      if (!email) { authMsg("Digite seu e-mail acima pra receber o link de nova senha."); return; }
+      authMsg("Enviando link…", true);
+      sbFetch("/auth/v1/recover", { method: "POST", body: { email: email } })
+        .then(function () { authMsg("Se este e-mail tiver conta, o link de nova senha chegou nele.", true); })
+        .catch(function (err) { authMsg(authErrorPt(err)); });
+    });
+    document.getElementById("authForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = document.getElementById("authEmail").value.trim();
+      var password = document.getElementById("authPassword").value;
+      var submit = document.getElementById("authSubmit");
+      if (!email || !password) { authMsg("Preencha e-mail e senha."); return; }
+      if (authMode === "criar" && password.length < 6) {
+        authMsg("A senha precisa ter pelo menos 6 caracteres."); return;
+      }
+      submit.disabled = true;
+      authMsg(authMode === "criar" ? "Criando sua conta…" : "Entrando…", true);
+      var req = authMode === "criar"
+        ? sbFetch("/auth/v1/signup", { method: "POST", body: { email: email, password: password } })
+        : sbFetch("/auth/v1/token?grant_type=password", {
+            method: "POST", body: { email: email, password: password } });
+      req.then(function (data) {
+        submit.disabled = false;
+        if (data && data.access_token) {
+          saveSession(data);
+          afterLogin(authMode === "criar" ? "Conta criada ✓ Sincronizando…" : "Bem-vindo de volta ✓ Sincronizando…");
+        } else if (authMode === "criar") {
+          setAuthMode("entrar");
+          authMsg("Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre aqui.", true);
+        } else {
+          authMsg("Não deu certo. Tente de novo.");
+        }
+      }).catch(function (err) {
+        submit.disabled = false;
+        authMsg(authErrorPt(err));
+      });
+    });
+    if (window.location.hash && window.location.hash.indexOf("access_token=") >= 0) {
+      var params = {};
+      window.location.hash.slice(1).split("&").forEach(function (kv) {
+        var p = kv.split("=");
+        params[decodeURIComponent(p[0])] = decodeURIComponent(p.slice(1).join("=") || "");
+      });
+      if (params.access_token) {
+        saveSession({
+          access_token: params.access_token,
+          refresh_token: params.refresh_token,
+          expires_at: params.expires_at ? parseInt(params.expires_at, 10) : undefined,
+          expires_in: params.expires_in ? parseInt(params.expires_in, 10) : undefined
+        });
+        try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+        sbRest("/auth/v1/user").then(function (user) {
+          if (user && authSession) {
+            authSession.user = { id: user.id, email: user.email };
+            try { window.localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (e) {}
+          }
+          afterLogin("E-mail confirmado ✓ Sincronizando seus dados…");
+        }).catch(function () { syncUi(); });
+      }
+    } else if (window.location.hash && window.location.hash.indexOf("error") >= 0) {
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+      showToast("O link expirou ou já foi usado. Entre com e-mail e senha.");
+    }
+    window.addEventListener("online", function () { if (authSession) fullSync(); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && authSession && syncQueue.length) fullSync();
+    });
+    document.addEventListener("meudia:medicao-salva", function () { queueSync("medidas"); });
+    window.addEventListener("storage", function (e) {
+      // outro app/aba do mesmo dominio mexeu na sessao ou no tema
+      if (e.key === THEME_KEY) applyTheme(currentTheme());
+      if (e.key === AUTH_KEY) {
+        try { authSession = JSON.parse(window.localStorage.getItem(AUTH_KEY) || "null"); }
+        catch (err) { authSession = null; }
+        syncState = authSession ? "pendente" : "local";
+        syncUi();
+        if (authSession && authSession.user) fullSync();
+      }
+    });
+    syncUi();
+    if (authSession && authSession.user) fullSync();
+  })();
+})();
+</script>
+
 </body>
 </html>

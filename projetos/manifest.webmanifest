@@ -1,13 +1,13 @@
 {
-  "name": "Lista de tarefas do dia",
+  "name": "Meu Dia",
   "short_name": "Meu Dia",
   "description": "Rotina diária com refeições, academia e marcações que reiniciam a cada dia.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f6f1",
-  "theme_color": "#166534",
+  "background_color": "#0a1626",
+  "theme_color": "#0a1626",
   "icons": [
     {
       "src": "icon-192.png",
