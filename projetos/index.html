@@ -444,7 +444,7 @@
     <section aria-label="Linha do tempo do dia">
       <div class="timeline-head"><h2 class="timeline-title">O dia inteiro</h2><button type="button" class="btn btn-ghost btn-small" id="addMealBtn">+ Nova refeição</button></div>
       <ol class="timeline" id="timeline"></ol>
-      <p class="foot" id="dayFoot">As marcações ficam salvas neste aparelho e reiniciam sozinhas a cada novo dia. Refeições, horários e fotos são editáveis no lápis de cada cartão; as notificações push seguem os horários padrão da rotina e repetem a cada 2 minutos até você tocar nelas ou abrir o app (dá pra desligar na engrenagem).</p>
+      <p class="foot" id="dayFoot">As marcações ficam salvas neste aparelho e reiniciam sozinhas a cada novo dia. Refeições, horários e fotos são editáveis no lápis de cada cartão; as notificações push seguem os horários padrão da rotina e repetem a cada 2 minutos até você tocar nelas ou abrir o app (dá pra desligar na engrenagem); item já marcado como feito não recebe aviso.</p>
     </section>
   </div>
 
@@ -865,6 +865,8 @@
         done: Array.from(doneIds)
       }));
     } catch (e) { /* navegador sem armazenamento: a página continua funcionando */ }
+    // avisa o servidor de push: item feito nao recebe aviso nem insistencia
+    try { document.dispatchEvent(new CustomEvent("meudia:feitos-mudaram")); } catch (e) {}
   }
 
   function minutesOfDay(date) { return date.getHours() * 60 + date.getMinutes(); }
@@ -1244,6 +1246,28 @@
       keepalive: true
     }).catch(function () {});
   }
+  // marcações de hoje pro servidor: item feito não recebe aviso nem
+  // repetição; desmarcar volta a permitir se o horário ainda não passou
+  function syncFeitos() {
+    if (!currentSub) return;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem("lista-de-tarefas-do-dia:v1") || "null"); } catch (e) {}
+    var hoje = new Date();
+    var m = String(hoje.getMonth() + 1).padStart(2, "0");
+    var d = String(hoje.getDate()).padStart(2, "0");
+    var hojeKey = hoje.getFullYear() + "-" + m + "-" + d;
+    fetch(API + "/done", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        endpoint: currentSub.endpoint,
+        date: hojeKey,
+        done: (saved && saved.date === hojeKey && Array.isArray(saved.done)) ? saved.done : []
+      }),
+      keepalive: true
+    }).catch(function () {});
+  }
+  document.addEventListener("meudia:feitos-mudaram", syncFeitos);
   if (insistBtn) insistBtn.addEventListener("click", function () {
     insistOn = !insistOn;
     try { localStorage.setItem("meudia-insist-v1", insistOn ? "1" : "0"); } catch (e) {}
@@ -1254,7 +1278,7 @@
       : "Insistência desligada: cada aviso chega uma vez só.");
   });
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") confirmarVisto();
+    if (document.visibilityState === "visible") { confirmarVisto(); syncFeitos(); }
   });
 
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
@@ -1288,7 +1312,7 @@
   }).then(function (sub) {
     currentSub = sub;
     setState(!!sub && Notification.permission === "granted");
-    if (sub) { confirmarVisto(); syncInsistPref(); }
+    if (sub) { confirmarVisto(); syncInsistPref(); syncFeitos(); }
   }).catch(function () {});
 
   function subscribe() {
@@ -1313,6 +1337,7 @@
     }).then(function (r) {
       if (!r.ok) throw new Error("servidor");
       setState(true);
+      syncFeitos();
       showStatus("Notificações ativadas: repetem a cada 2 minutos até você ver.");
     });
   }
